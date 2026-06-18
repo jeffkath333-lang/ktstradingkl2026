@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bangunan KTS - Safety Survey Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #eff6ff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --danger-bg: #fef2f2;
+            --warning-bg: #fffbeb;
+            --info-bg: #f0f9ff;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --border: #e5e7eb;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #f9fafb;
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar styling for Cloudflare Navigation Panel */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #111827;
+            color: #ffffff;
+            padding: 2rem 1.5rem;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #3b82f6;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: #9ca3af;
+            text-decoration: none;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-link:hover, .sidebar-link.active {
+            background-color: #1f2937;
+            color: #ffffff;
+        }
+
+        .sidebar-link.active {
+            border-left: 4px solid #3b82f6;
+        }
+
+        /* Main Content Panel */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 2.5rem;
+            max-width: 1200px;
+        }
+
+        header {
+            margin-bottom: 2.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        h1 { font-size: 2.25rem; color: #111827; font-weight: 700; }
+        h2 { font-size: 1.5rem; color: #1f2937; margin-bottom: 1.25rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+        h3 { font-size: 1.1rem; margin-bottom: 0.5rem; color: #111827; }
+
+        /* Dashboard Overview Grid Components */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        /* Semantic Severity Color Codes */
+        .card.critical::before { background-color: var(--danger); }
+        .card.critical { background-color: var(--danger-bg); border-color: #fca5a5; }
+        
+        .card.warning::before { background-color: var(--warning); }
+        .card.warning { background-color: var(--warning-bg); border-color: #fde68a; }
+
+        .card.info::before { background-color: #3b82f6; }
+        .card.info { background-color: var(--info-bg); border-color: #bfdbfe; }
+
+        .card-icon {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .critical .card-icon { color: var(--danger); }
+        .warning .card-icon { color: var(--warning); }
+        .info .card-icon { color: #3b82f6; }
+
+        .card-list {
+            list-style: none;
+            margin-top: 0.75rem;
+        }
+
+        .card-list li {
+            margin-bottom: 0.5rem;
+            font-size: 0.925rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            line-height: 1.4;
+        }
+
+        .card-list i {
+            margin-top: 0.2rem;
+            font-size: 0.8rem;
+        }
+
+        /* Recommendations Section Layout */
+        .rec-section {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .rec-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .rec-item:last-child { border-bottom: none; }
+
+        .rec-number {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.35rem;
+            height: max-content;
+            white-space: nowrap;
+        }
+
+        /* Presentable Action Respondent Form Panel */
+        .action-panel {
+            background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+            color: #ffffff;
+            border-radius: 1rem;
+            padding: 2.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-header h2 { color: #ffffff; margin-bottom: 0.5rem; }
+        .action-header p { color: #93c5fd; margin-bottom: 1.5rem; font-size: 0.95rem; }
+
+        .respondent-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: relative; }
+            .main-content { margin-left: 0; padding: 1.5rem; }
+            .respondent-form { grid-template-columns: 1fr; }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #cbd5e1;
+        }
+
+        .form-group input {
+            padding: 0.75rem 1rem;
+            border: 1px solid #475569;
+            background-color: rgba(255,255,255,0.05);
+            border-radius: 0.5rem;
+            color: #ffffff;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        /* Integrated Call-to-Action WhatsApp Action Buttons */
+        .btn-whatsapp {
+            background-color: #25d366;
+            color: #ffffff;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            width: 100%;
+            transition: background-color 0.2s, transform 0.1s;
+            text-decoration: none;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-whatsapp:hover {
+            background-color: #22c35e;
+            transform: translateY(-1px);
+        }
+
+        .btn-whatsapp:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>KTS Risk Admin</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="#" class="sidebar-link active">
+                    <i class="fa-solid fa-chart-pie"></i> Executive Overview
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="#hazards" class="sidebar-link">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Identified Hazards
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="#recommendations" class="sidebar-link">
+                    <i class="fa-solid fa-list-check"></i> Action Roadmap
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="#acknowledgment" class="sidebar-link">
+                    <i class="fa-solid fa-paper-plane"></i> Submit Receipt
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <header>
+            <h1>Bangunan KTS Safety Audit Portal</h1>
+            <div class="report-meta">
+                <div class="meta-item"><i class="fa-solid fa-location-dot"></i> Kompleks Damai, 90 Jln Datuk Hj. Eusoff, KL</div>
+                <div class="meta-item"><i class="fa-solid fa-file-invoice"></i> Ref: KRM/SR/2603-011</div>
+                <div class="meta-item"><i class="fa-solid fa-calendar-days"></i> Surveyed: 13 March 2026</div>
+            </div>
+        </header>
+
+        <section id="hazards">
+            <h2><i class="fa-solid fa-gauge-high" style="color: var(--primary);"></i> Current Condition Breakdown</h2>
+            <div class="grid-3">
+                
+                <div class="card critical">
+                    <div class="card-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+                    <h3>Critical System Failures</h3>
+                    <ul class="card-list">
+                        <li><i class="fa-solid fa-circle" style="color:var(--danger)"></i> Fire Alarm system has been completely isolated & is fully inoperative.</li>
+                        <li><i class="fa-solid fa-circle" style="color:var(--danger)"></i> Fire Hose Reel system is non-functional with disconnected maintenance routines.</li>
+                        <li><i class="fa-solid fa-circle" style="color:var(--danger)"></i> Severe structural false ceiling collapses & debris blockages noted across levels 1, 2, 3, and 4.</li>
+                    </ul>
+                </div>
+
+                <div class="card warning">
+                    <div class="card-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <h3>Environmental & Structural Hazards</h3>
+                    <ul class="card-list">
+                        <li><i class="fa-solid fa-circle" style="color:var(--warning)"></i> Active chronic water ingress originating from failed top-level waterproofing membranes.</li>
+                        <li><i class="fa-solid fa-circle" style="color:var(--warning)"></i> Historic basement flooding; vulnerabilities found in structural roller shutters & floodwalls.</li>
+                        <li><i class="fa-solid fa-circle" style="color:var(--warning)"></i> Heavy accumulation of abandoned wooden cabinetry, bringing high combustible fire loads.</li>
+                    </ul>
+                </div>
+
+                <div class="card info">
+                    <div class="card-icon"><i class="fa-solid fa-building"></i></div>
+                    <h3>Property Infrastructure Meta</h3>
+                    <ul class="card-list">
+                        <li><i class="fa-solid fa-circle" style="color:#3b82f6"></i> 6-storey commercial facility + basement car park built >20 years ago (~2,680 sq.ft per floor).</li>
+                        <li><i class="fa-solid fa-circle" style="color:#3b82f6"></i> Closest BOMBA emergency responder post located 0.5km out (~5-minute reach window).</li>
+                        <li><i class="fa-solid fa-circle" style="color:#3b82f6"></i> Building currently fully vacant, with missing CCTV, power feeds, or security guards on site.</li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="recommendations" class="rec-section">
+            <h2><i class="fa-solid fa-clipboard-check" style="color: var(--success);"></i> Prioritized Risk Remediation Roadmap</h2>
+            
+            <div class="rec-item">
+                <span class="rec-number">26.03.01</span>
+                <div>
+                    <strong>Immediate Hazard Containment & Access Restriction:</strong>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem;">Erect barriers at staircases immediately. Block unauthorized access to upper floor structures due to extreme trip/overhead falling object threats.</p>
+                </div>
+            </div>
+
+            <div class="rec-item">
+                <span class="rec-number">26.03.03</span>
+                <div>
+                    <strong>Roof & Waterproofing Remediation:</strong>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem;">Execute urgent target intervention across roof membrane lines and clear plugged drain traps to halt escalating structural rot.</p>
+                </div>
+            </div>
+
+            <div class="rec-item">
+                <span class="rec-number">26.03.04</span>
+                <div>
+                    <strong>Mandatory Fire Safety Reinstatement:</strong>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem;">Recommission Isolated alarms, hose reels, and backing motor booster pump assemblies immediately to ensure baseline compliance with the Fire Services Act.</p>
+                </div>
+            </div>
+
+            <div class="rec-item">
+                <span class="rec-number">26.03.05</span>
+                <div>
+                    <strong>Licensed Electrical Engineering Inspection:</strong>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem;">Isolate ambiguous power distribution circuits. Mandatory structural assessment of exposed lines must precede general contractor mobilization.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="acknowledgment" class="action-panel">
+            <div class="action-header">
+                <h2><i class="fa-solid fa-signature"></i> Audit Desk Receipt & Sign-Off</h2>
+                <p>Provide your name and organization unit below. Clicking the confirmation button automatically generates a signed receipt confirmation message and handles dispatch directly to the designated safety desk via WhatsApp.</p>
+            </div>
+
+            <div class="respondent-form">
+                <div class="form-group">
+                    <label for="respondent-name">Respondent Full Name</label>
+                    <input type="text" id="respondent-name" placeholder="e.g. En. Shamsul Shaari" required>
+                </div>
+                <div class="form-group">
+                    <label for="respondent-dept">Department / Authority Designation</label>
+                    <input type="text" id="respondent-dept" placeholder="e.g. Property Risk Management" required>
+                </div>
+            </div>
+
+            <button type="button" class="btn-whatsapp" onclick="sendWhatsAppReceipt()">
+                <i class="fa-brands fa-whatsapp"></i> Confirm Receipt & Reply via WhatsApp
+            </button>
+        </section>
+    </main>
+
+    <script>
+        function sendWhatsAppReceipt() {
+            // Retrieve dynamic UI form values
+            const nameField = document.getElementById('respondent-name').value.trim();
+            const deptField = document.getElementById('respondent-dept').value.trim();
+
+            // Establish fallbacks if input rows remain unpopulated
+            const finalName = nameField ? nameField : "[Unspecified Respondent]";
+            const finalDept = deptField ? deptField : "[Unspecified Department]";
+
+            // Build beautifully structured URI-compliant text string for WhatsApp dispatch
+            const whatsappText = 
+                `*SAFETY SURVEY REPORT RECEIPT CONFIRMATION*\n` +
+                `----------------------------------------\n` +
+                `*Property:* Bangunan KTS, Kompleks Damai, KL\n` +
+                `*Report Ref:* KRM/SR/2603-011\n` +
+                `*Survey Date:* 13 March 2026\n\n` +
+                `*Acknowledged By:*\n` +
+                `• *Name:* ${finalName}\n` +
+                `• *Dept/Designation:* ${finalDept}\n\n` +
+                `💬 _"I hereby confirm receipt of the safety survey findings and acknowledge the outlined action roadmap items for risk mitigation."_`;
+
+            // target outbound phone validation entry point 
+            const deskPhoneNumber = "+60128887738";
+            
+            // Generate standard Web URL matching parameters for mobile app/browser handoff
+            const cleanUrlEncodedText = encodeURIComponent(whatsappText);
+            const outgoingUrlPattern = `https://wa.me/${deskPhoneNumber.replace('+', '')}?text=${cleanUrlEncodedText}`;
+
+            // Redirect user session cleanly directly into WhatsApp interface loop
+            window.open(outgoingUrlPattern, '_blank');
+        }
+    </script>
+</body>
+</html>
